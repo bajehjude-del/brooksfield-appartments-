@@ -1,55 +1,50 @@
 "use client";
 
 import React from "react";
-import { ShieldCheck, Lock, Receipt, Headphones, CalendarCheck2, Sparkles } from "lucide-react";
+import { ShieldCheck, MessageCircle, Eye, Headphones, Sparkles } from "lucide-react";
 
 export function WhyChooseUs() {
   const features = [
     {
       icon: ShieldCheck,
       title: "Verified Properties",
-      description: "Every residence in our portfolio undergoes rigorous in-person 100-point physical inspection for architectural integrity, cleanliness, and sound acoustics.",
+      description: "Every residence in our portfolio is carefully selected and reviewed for quality, comfort, and presentation.",
     },
     {
-      icon: Lock,
-      title: "Secure Bookings",
-      description: "State-of-the-art payment tokenization powered by Paystack. Double-booking prevention logic guarantees your reserved dates are exclusively held.",
+      icon: Eye,
+      title: "Transparent Information",
+      description: "Clear property details, pricing guidance, amenities, and location information so you know exactly what to expect.",
     },
     {
-      icon: Receipt,
-      title: "Transparent Pricing",
-      description: "Zero hidden resort fees or checkout surprises. Every cleaning, service fee, and local occupancy tax is rendered clearly before you commit.",
+      icon: MessageCircle,
+      title: "Direct WhatsApp Support",
+      description: "Speak directly with our team on WhatsApp for availability, pricing, property details, and personalised assistance.",
     },
     {
       icon: Headphones,
-      title: "24/7 Dedicated Concierge",
-      description: "Direct priority line to our private guest services team for private chef coordination, airport chauffeuring, luggage handling, and local arrangements.",
-    },
-    {
-      icon: CalendarCheck2,
-      title: "Flexible Accommodation",
-      description: "Enjoy flexible booking terms with generous cancellation windows and effortless date changes directly from your guest dashboard.",
+      title: "Dedicated Concierge",
+      description: "Our team can assist with property enquiries, local arrangements, and tailored recommendations for your stay.",
     },
   ];
 
   return (
-    <section className="py-20 md:py-28 bg-[#F7F7F7] border-t border-[#EBEBEB]">
+    <section className="py-20 md:py-28 bg-[#F7F7F7] border-t border-[#EBEBEB]" id="contact">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-16">
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#FF385C] mb-2">
             <Sparkles className="w-3.5 h-3.5" />
-            The Aura Standard
+            The Brooksfield Standard
           </div>
           <h2 className="text-3xl sm:text-4xl font-light text-[#222222] font-semibold leading-tight">
             Why discerning guests <br />
-            <span className="font-semibold italic">choose Aura Residences</span>
+            <span className="font-semibold italic">choose Brooksfield</span>
           </h2>
           <p className="text-sm text-[#717171] mt-3 leading-relaxed">
-            We reject the generic mass-market rental model. Our platform is engineered around precision curation, architectural excellence, and unwavering guest trust.
+            We focus on curated properties, clear information, and direct personal communication so you can enquire with confidence.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {features.map((feat) => {
             const Icon = feat.icon;
             return (

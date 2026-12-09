@@ -1,21 +1,25 @@
 "use client";
 
-import React, { useState } from "react";
-import { Property, BookingPricing } from "@/types";
-import { Star, ChevronDown, ShieldCheck } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Property } from "@/types";
+import { Star, ChevronDown, ShieldCheck, MessageCircle } from "lucide-react";
+import { useSiteSettings } from "@/lib/site-settings-context";
+import { createPropertyInquiryMessage, createWhatsAppChatUrl } from "@/lib/whatsapp";
 
 interface BookingWidgetProps {
   property: Property;
-  onInitiateBooking: (
-    checkIn: string,
-    checkOut: string,
-    nights: number,
-    guests: { adults: number; children: number; infants: number },
-    pricing: BookingPricing
-  ) => void;
+  onSelectionChange?: (selection: {
+    checkIn: string;
+    checkOut: string;
+    guests: { adults: number; children: number; infants: number };
+  }) => void;
 }
 
-export function BookingWidget({ property, onInitiateBooking }: BookingWidgetProps) {
+export function BookingWidget({
+  property,
+  onSelectionChange,
+}: BookingWidgetProps) {
+  const { settings } = useSiteSettings();
   // Default check-in tomorrow, check-out in 4 days
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
@@ -49,27 +53,26 @@ export function BookingWidget({ property, onInitiateBooking }: BookingWidgetProp
 
   const totalGuests = adults + children;
 
-  const handleReserve = () => {
-    if (nights <= 0) return;
-
-    const pricing: BookingPricing = {
-      nightlyRate: property.pricePerNight,
-      totalNights: nights,
-      basePrice,
-      cleaningFee,
-      serviceFee,
-      totalPrice,
-      currency: "USD",
-    };
-
-    onInitiateBooking(
+  useEffect(() => {
+    onSelectionChange?.({
       checkIn,
       checkOut,
-      nights,
-      { adults, children, infants },
-      pricing
-    );
-  };
+      guests: { adults, children, infants },
+    });
+  }, [checkIn, checkOut, adults, children, infants, onSelectionChange]);
+
+  const enquiryMessage = createPropertyInquiryMessage({
+    title: property.title,
+    location: `${property.location.city}, ${property.location.country}`,
+    url: typeof window !== "undefined" ? window.location.href : undefined,
+    checkIn: checkIn || undefined,
+    checkOut: checkOut || undefined,
+    guests: totalGuests || undefined,
+  });
+  const whatsappUrl =
+    settings?.whatsapp?.enabled
+      ? createWhatsAppChatUrl(settings.whatsapp.number, enquiryMessage)
+      : "";
 
   return (
     <>
@@ -209,17 +212,30 @@ export function BookingWidget({ property, onInitiateBooking }: BookingWidgetProp
           </div>
         </div>
 
-        {/* RESERVE BUTTON */}
-        <button
-          onClick={handleReserve}
-          disabled={nights <= 0}
-          className="w-full py-3.5 rounded-2xl bg-[#222222] hover:bg-[#000000] text-white text-sm font-semibold shadow-md transition-all duration-200 disabled:opacity-40 hover:scale-101"
-        >
-          Reserve Residence
-        </button>
+        {/* WHATSAPP ENQUIRY CTA (showcase only - no online booking) */}
+        {whatsappUrl ? (
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full py-3.5 rounded-2xl bg-[#25D366] hover:bg-[#1EBE5D] text-white text-sm font-semibold shadow-md transition-all duration-200 flex items-center justify-center gap-2"
+          >
+            <MessageCircle className="w-4 h-4" />
+            Enquire on WhatsApp
+          </a>
+        ) : (
+          <button
+            type="button"
+            disabled
+            className="w-full py-3.5 rounded-2xl bg-[#EBEBEB] text-[#717171] text-sm font-semibold cursor-not-allowed"
+            title="WhatsApp contact is being configured"
+          >
+            Enquire on WhatsApp
+          </button>
+        )}
 
         <p className="text-[11px] text-center text-[#B0B0B0] mt-2.5">
-          You won&apos;t be charged until booking confirmation
+          No online booking or payment on this website. Contact us on WhatsApp for availability, pricing, and next steps.
         </p>
 
         {/* PRICE BREAKDOWN */}
@@ -238,7 +254,7 @@ export function BookingWidget({ property, onInitiateBooking }: BookingWidgetProp
             </div>
 
             <div className="flex justify-between text-[#717171]">
-              <span className="underline decoration-dotted cursor-pointer">Aura service fee</span>
+              <span className="underline decoration-dotted cursor-pointer">Brooksfield service fee</span>
               <span className="font-medium text-[#222222]">${serviceFee}</span>
             </div>
 
@@ -253,7 +269,7 @@ export function BookingWidget({ property, onInitiateBooking }: BookingWidgetProp
 
         <div className="mt-6 pt-4 border-t border-[#F7F7F7] flex items-center gap-2 text-[11px] text-[#717171]">
           <ShieldCheck className="w-4 h-4 text-[#FF385C] shrink-0" />
-          <span>Protected by Aura Guest Guarantee & verified availability</span>
+          <span>Verified listings · Direct communication with our team via WhatsApp</span>
         </div>
       </div>
 
@@ -264,17 +280,26 @@ export function BookingWidget({ property, onInitiateBooking }: BookingWidgetProp
             <span className="text-lg font-bold text-[#222222]">${property.pricePerNight}</span>
             <span className="text-xs text-[#717171]">/ night</span>
           </div>
-          <p className="text-[11px] text-[#FF385C] underline font-medium">
-            {checkIn} – {checkOut} ({nights} nights)
+          <p className="text-[11px] text-[#717171]">
+            {checkIn} – {checkOut} {nights > 0 ? `(${nights} nights)` : ""}
           </p>
         </div>
 
-        <button
-          onClick={handleReserve}
-          className="px-6 py-2.5 rounded-xl bg-[#222222] text-white text-xs font-semibold shadow-md"
-        >
-          Reserve
-        </button>
+        {whatsappUrl ? (
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-5 py-2.5 rounded-xl bg-[#25D366] text-white text-xs font-semibold shadow-md inline-flex items-center gap-2"
+          >
+            <MessageCircle className="w-3.5 h-3.5" />
+            Enquire
+          </a>
+        ) : (
+          <span className="px-5 py-2.5 rounded-xl bg-[#EBEBEB] text-[#717171] text-xs font-semibold">
+            Enquire
+          </span>
+        )}
       </div>
     </>
   );

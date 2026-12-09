@@ -2,11 +2,9 @@
 
 import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Property, Review, Booking, BookingPricing } from "@/types";
+import { Property, Review } from "@/types";
 import { PropertyGallery } from "@/components/property/PropertyGallery";
 import { BookingWidget } from "@/components/booking/BookingWidget";
-import { CheckoutModal } from "@/components/booking/CheckoutModal";
-import { ConfirmationModal } from "@/components/booking/ConfirmationModal";
 import { PropertyMap } from "@/components/property/PropertyMap";
 import { useAuth } from "@/lib/auth-context";
 import {
@@ -24,27 +22,27 @@ import {
 } from "lucide-react";
 import { AMENITIES_LIST } from "@/lib/mock-data";
 import { createPropertyInquiryMessage, createWhatsAppChatUrl } from "@/lib/whatsapp";
+import { useSiteSettings } from "@/lib/site-settings-context";
+import { PROPERTY_VIDEOS } from "@/data/videos";
+import { PropertyVideoGallery } from "@/components/property/PropertyVideoGallery";
 
 export default function PropertyDetailsPage() {
   const params = useParams();
   const id = params?.id as string;
   const router = useRouter();
   const { isFavorited, toggleFavorite } = useAuth();
+  const { settings } = useSiteSettings();
 
   const [property, setProperty] = useState<Property | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
-
-  // Booking Checkout & Confirmation Modal state
-  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
-  const [confirmedBooking, setConfirmedBooking] = useState<Booking | null>(null);
-  const [bookingDetails, setBookingDetails] = useState<{
+  const [selection, setSelection] = useState<{
     checkIn: string;
     checkOut: string;
-    nights: number;
     guests: { adults: number; children: number; infants: number };
-    pricing: BookingPricing;
-  } | null>(null);
+  }>({ checkIn: "", checkOut: "", guests: { adults: 2, children: 0, infants: 0 } });
+  const [propertyUrl, setPropertyUrl] = useState("");
+
 
   const [copiedShare, setCopiedShare] = useState(false);
 
@@ -66,6 +64,11 @@ export default function PropertyDetailsPage() {
       }
     }
     loadProperty();
+  }, [id]);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setPropertyUrl(window.location.href));
+    return () => cancelAnimationFrame(frame);
   }, [id]);
 
   if (loading) {
@@ -98,13 +101,19 @@ export default function PropertyDetailsPage() {
   }
 
   const favorited = isFavorited(property.id);
-  const hostWhatsappUrl = createWhatsAppChatUrl(
-    property.hostWhatsApp || property.host?.whatsapp,
-    createPropertyInquiryMessage(
-      property.title,
-      `${property.location.city}, ${property.location.country}`
-    )
-  );
+  const totalGuestCount = selection.guests.adults + selection.guests.children;
+  const enquiryMessage = createPropertyInquiryMessage({
+    title: property.title,
+    location: `${property.location.city}, ${property.location.country}`,
+    url: propertyUrl || undefined,
+    checkIn: selection.checkIn || undefined,
+    checkOut: selection.checkOut || undefined,
+    guests: totalGuestCount || undefined,
+  });
+  const propertyWhatsappUrl =
+    settings?.whatsapp?.enabled && propertyUrl
+      ? createWhatsAppChatUrl(settings.whatsapp.number, enquiryMessage)
+      : "";
 
   const handleShare = () => {
     if (navigator.clipboard) {
@@ -114,21 +123,6 @@ export default function PropertyDetailsPage() {
     }
   };
 
-  const handleInitiateBooking = (
-    checkIn: string,
-    checkOut: string,
-    nights: number,
-    guests: { adults: number; children: number; infants: number },
-    pricing: BookingPricing
-  ) => {
-    setBookingDetails({ checkIn, checkOut, nights, guests, pricing });
-    setIsCheckoutOpen(true);
-  };
-
-  const handleBookingSuccess = (booking: Booking) => {
-    setIsCheckoutOpen(false);
-    setConfirmedBooking(booking);
-  };
 
   return (
     <div className="pt-24 pb-24 bg-[#F7F7F7] min-h-screen">
@@ -170,9 +164,9 @@ export default function PropertyDetailsPage() {
 
           {/* WHATSAPP, SHARE & FAVORITE BUTTONS */}
           <div className="flex items-center gap-2 flex-wrap">
-            {hostWhatsappUrl ? (
+            {propertyWhatsappUrl ? (
               <a
-                href={hostWhatsappUrl}
+                href={propertyWhatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-semibold shadow-sm hover:shadow-md transition-all hover:scale-[1.02]"
@@ -180,16 +174,16 @@ export default function PropertyDetailsPage() {
                 <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
                   <path d="M17.472 14.382c-.301-.15-1.782-.879-2.058-.98-.276-.101-.476-.15-.677.15-.201.301-.777.98-.953 1.18-.176.2-.351.226-.652.075-.301-.15-1.272-.469-2.423-1.495-.896-.799-1.501-1.787-1.677-2.088-.176-.301-.019-.464.132-.614.136-.135.301-.351.452-.527.15-.176.201-.301.301-.502.101-.201.05-.376-.025-.527-.075-.15-.677-1.631-.928-2.233-.244-.585-.492-.506-.677-.515l-.577-.01c-.201 0-.527.075-.803.376s-1.054 1.029-1.054 2.509c0 1.48 1.079 2.909 1.229 3.109.15.201 2.124 3.243 5.145 4.549.719.311 1.28.497 1.718.636.723.23 1.381.198 1.901.12.58-.087 1.782-.728 2.033-1.43.251-.702.251-1.304.176-1.43-.075-.125-.276-.201-.577-.351zM12.04 2C6.516 2 2.028 6.488 2.028 12.012c0 1.996.586 3.864 1.603 5.441L2 22l4.698-1.583c1.521.928 3.3 1.464 5.202 1.464 5.524 0 10.012-4.488 10.012-10.012C21.912 6.488 17.564 2 12.04 2z" />
                 </svg>
-                Chat with Host on WhatsApp
+                Chat about this property on WhatsApp
               </a>
             ) : (
               <button
                 type="button"
                 disabled
-                title="This host has not added a WhatsApp number yet"
+                title="WhatsApp support is not configured yet. An administrator can add the number in the admin dashboard."
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F7F7F7] text-[#B0B0B0] text-xs font-semibold border border-[#EBEBEB] cursor-not-allowed"
               >
-                WhatsApp unavailable
+                Chat about this property on WhatsApp
               </button>
             )}
             <button
@@ -281,9 +275,9 @@ export default function PropertyDetailsPage() {
               <div className="flex items-start gap-3.5">
                 <ShieldCheck className="w-5 h-5 text-[#FF385C] shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="text-xs font-semibold text-[#222222]">Aura Verified Escrow</h3>
+                  <h3 className="text-xs font-semibold text-[#222222]">Brooksfield Verified Escrow</h3>
                   <p className="text-xs text-[#717171] mt-0.5">
-                    Your payment remains securely protected in Paystack escrow until 24 hours after check-in.
+                    Payments are verified on our backend before your reservation is confirmed. Card, PayPal, crypto and bank transfer are available when configured.
                   </p>
                 </div>
               </div>
@@ -328,6 +322,12 @@ export default function PropertyDetailsPage() {
                 ))}
               </div>
             </div>
+
+            {/* PROPERTY VIDEO (original) */}
+            {(() => {
+              const vids = PROPERTY_VIDEOS.filter((v) => v.propertyId === property.id);
+              return vids.length > 0 ? <PropertyVideoGallery videos={vids} /> : null;
+            })()}
 
             {/* LOCATION MAP */}
             <div className="pb-8 border-b border-[#EBEBEB]">
@@ -390,34 +390,13 @@ export default function PropertyDetailsPage() {
           <div className="lg:col-span-4">
             <BookingWidget
               property={property}
-              onInitiateBooking={handleInitiateBooking}
+              onSelectionChange={setSelection}
             />
           </div>
         </div>
       </div>
 
-      {/* CHECKOUT MODAL (PAYSTACK) */}
-      {bookingDetails && (
-        <CheckoutModal
-          property={property}
-          checkIn={bookingDetails.checkIn}
-          checkOut={bookingDetails.checkOut}
-          nights={bookingDetails.nights}
-          guests={bookingDetails.guests}
-          pricing={bookingDetails.pricing}
-          isOpen={isCheckoutOpen}
-          onClose={() => setIsCheckoutOpen(false)}
-          onSuccess={handleBookingSuccess}
-        />
-      )}
 
-      {/* CONFIRMATION CELEBRATION MODAL */}
-      {confirmedBooking && (
-        <ConfirmationModal
-          booking={confirmedBooking}
-          onClose={() => setConfirmedBooking(null)}
-        />
-      )}
     </div>
   );
 }

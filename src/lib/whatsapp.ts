@@ -1,13 +1,5 @@
-const supportNumber = process.env.NEXT_PUBLIC_WHATSAPP_SUPPORT_NUMBER?.replace(/\D/g, "") || "";
-const supportDisplay = process.env.NEXT_PUBLIC_WHATSAPP_SUPPORT_DISPLAY || "";
-
-export const PLATFORM_SUPPORT_WHATSAPP = {
-  number: supportNumber,
-  displayNumber: supportDisplay,
-  supportName: "Aura Stays Support",
-  defaultSupportMessage: "Hello Aura Stays, I need help with a booking or an inquiry.",
-  isConfigured: supportNumber.length >= 10 && supportNumber.length <= 15,
-};
+export const DEFAULT_SUPPORT_MESSAGE =
+  "Hello Brooksfield Apartments, I need help with a booking or an inquiry.";
 
 export function sanitizeWhatsAppNumber(phone?: string | null): string {
   if (!phone) return "";
@@ -20,11 +12,39 @@ export function isValidWhatsAppNumber(phone: string): boolean {
 }
 
 export function createWhatsAppChatUrl(phone: string | undefined, message: string): string {
-  const cleanPhone = sanitizeWhatsAppNumber(phone) || PLATFORM_SUPPORT_WHATSAPP.number;
+  const cleanPhone = sanitizeWhatsAppNumber(phone);
   if (!cleanPhone) return "";
   return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message.trim())}`;
 }
 
-export function createPropertyInquiryMessage(propertyTitle: string, location: string): string {
-  return `Hello, I'm interested in booking ${propertyTitle} located in ${location}. Is this property available?`;
+export interface PropertyInquiryDetails {
+  title: string;
+  location: string;
+  url?: string;
+  checkIn?: string;
+  checkOut?: string;
+  guests?: number;
 }
+
+export function createPropertyInquiryMessage(details: PropertyInquiryDetails): string {
+  const lines = [
+    `Hello, I found ${details.title} on your website and I'm interested in booking ${details.title} in ${details.location}.`,
+  ];
+
+  if (details.url) {
+    lines.push(`Property: ${details.url}`);
+  }
+  if (details.checkIn) {
+    lines.push(`Check-in: ${details.checkIn}`);
+  }
+  if (details.checkOut) {
+    lines.push(`Check-out: ${details.checkOut}`);
+  }
+  if (details.guests && details.guests > 0) {
+    lines.push(`Guests: ${details.guests}`);
+  }
+
+  lines.push("Could you please provide more information about availability and pricing?");
+  return lines.join("\n");
+}
+

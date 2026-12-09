@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { isAdminAuthenticated } from "@/lib/admin-auth";
 
 export async function GET(
   _request: NextRequest,
@@ -24,6 +25,9 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    if (!(await isAdminAuthenticated())) {
+      return NextResponse.json({ success: false, error: "Admin authentication required" }, { status: 401 });
+    }
     const { id } = await params;
     const body = await request.json();
     const updated = await db.updateProperty(id, body);

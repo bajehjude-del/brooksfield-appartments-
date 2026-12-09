@@ -2,7 +2,12 @@
 
 import React, { useState } from "react";
 import { X, MessageCircle } from "lucide-react";
-import { PLATFORM_SUPPORT_WHATSAPP, createWhatsAppChatUrl } from "@/lib/whatsapp";
+import { useSiteSettings } from "@/lib/site-settings-context";
+import {
+  DEFAULT_SUPPORT_MESSAGE,
+  createWhatsAppChatUrl,
+  isValidWhatsAppNumber,
+} from "@/lib/whatsapp";
 
 function WhatsAppIcon({ className }: { className?: string }) {
   return (
@@ -13,56 +18,68 @@ function WhatsAppIcon({ className }: { className?: string }) {
 }
 
 export function FloatingWhatsApp() {
+  const { settings, loading } = useSiteSettings();
   const [showTooltip, setShowTooltip] = useState(true);
-  const chatUrl = createWhatsAppChatUrl(
-    PLATFORM_SUPPORT_WHATSAPP.number,
-    PLATFORM_SUPPORT_WHATSAPP.defaultSupportMessage
-  );
+
+  const whatsapp = settings?.whatsapp;
+  const ready =
+    Boolean(whatsapp?.enabled) &&
+    isValidWhatsAppNumber(whatsapp?.number || "");
+  const chatUrl = ready
+    ? createWhatsAppChatUrl(
+        whatsapp?.number,
+        whatsapp?.greeting || DEFAULT_SUPPORT_MESSAGE
+      )
+    : "";
+
+  if (loading) return null;
 
   return (
     <div className="fixed bottom-6 right-5 z-50 flex flex-col items-end sm:right-6">
       {showTooltip && (
-        <div className="mb-3 max-w-[260px] bg-white rounded-2xl p-4 shadow-airbnb-lg border border-[#EBEBEB] text-xs relative hidden sm:block animate-in fade-in slide-in-from-bottom-2 duration-300">
+        <div className="mb-3 max-w-[280px] rounded-2xl border border-[#EBEBEB] bg-white p-4 text-xs shadow-airbnb-lg animate-in fade-in slide-in-from-bottom-2 duration-300">
           <button
             onClick={() => setShowTooltip(false)}
-            className="absolute top-2.5 right-2.5 p-1 text-[#717171] hover:text-[#222222] rounded-full hover:bg-[#F7F7F7] transition-colors"
+            className="absolute right-2.5 top-2.5 rounded-full p-1 text-[#717171] transition-colors hover:bg-[#F7F7F7] hover:text-[#222222]"
             aria-label="Close tooltip"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="h-3.5 w-3.5" />
           </button>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#25D366]" />
-            <span className="font-semibold text-[#222222]">Need help with a stay?</span>
+          <div className="mb-1.5 flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-[#25D366]" />
+            <span className="font-semibold text-[#222222]">
+              {ready ? "Chat with Brooksfield on WhatsApp" : "WhatsApp support"}
+            </span>
           </div>
-          <p className="text-[#717171] text-[11px] leading-relaxed pr-3">
-            {chatUrl
-              ? "Chat with our team on WhatsApp for instant booking help."
-              : "WhatsApp support is available once the support number is configured."}
+          <p className="pr-3 text-[11px] leading-relaxed text-[#717171]">
+            {ready
+              ? "Questions about a stay, a booking or a property? Message our team directly on WhatsApp."
+              : "WhatsApp is not configured yet. An administrator can add the support number in the admin dashboard."}
           </p>
         </div>
       )}
 
-      {chatUrl ? (
+      {ready ? (
         <a
           href={chatUrl}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Chat with support on WhatsApp"
-          className="flex items-center gap-2.5 bg-[#25D366] hover:bg-[#1EBE5D] text-white px-4 py-3.5 rounded-full shadow-airbnb-md hover:shadow-airbnb-lg transition-all duration-300 hover:scale-105 active:scale-95 animate-whatsapp-pulse"
+          aria-label="Chat with Brooksfield Apartments on WhatsApp"
+          className="flex items-center gap-2.5 rounded-full bg-[#25D366] px-4 py-3.5 text-white shadow-airbnb-md transition-all duration-300 hover:scale-105 hover:bg-[#1EBE5D] hover:shadow-airbnb-lg active:scale-95 animate-whatsapp-pulse"
         >
-          <WhatsAppIcon className="w-5 h-5 shrink-0" />
-          <span className="font-semibold text-xs hidden sm:inline">Chat on WhatsApp</span>
+          <WhatsAppIcon className="h-5 w-5 shrink-0" />
+          <span className="hidden text-xs font-semibold sm:inline">Chat on WhatsApp</span>
         </a>
       ) : (
         <button
           type="button"
           onClick={() => setShowTooltip(true)}
           aria-label="WhatsApp support configuration required"
-          title="Set NEXT_PUBLIC_WHATSAPP_SUPPORT_NUMBER to enable WhatsApp support"
-          className="flex items-center gap-2.5 bg-[#25D366] text-white px-4 py-3.5 rounded-full shadow-airbnb-md transition-all duration-300 hover:scale-105 active:scale-95"
+          title="An administrator must configure the WhatsApp number in the admin dashboard"
+          className="flex items-center gap-2.5 rounded-full bg-[#25D366]/80 px-4 py-3.5 text-white shadow-airbnb-md transition-all duration-300 hover:scale-105 active:scale-95"
         >
-          <MessageCircle className="w-5 h-5" />
-          <span className="font-semibold text-xs hidden sm:inline">Chat on WhatsApp</span>
+          <MessageCircle className="h-5 w-5" />
+          <span className="hidden text-xs font-semibold sm:inline">Chat on WhatsApp</span>
         </button>
       )}
     </div>

@@ -35,12 +35,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const timer = setTimeout(() => {
       try {
-        const savedRole = localStorage.getItem("aura_user_role") as UserRole | null;
+        const savedRole = localStorage.getItem("brooksfield_user_role") as UserRole | null;
         if (savedRole && DEMO_USERS[savedRole]) {
           setRole(savedRole);
           setUser(DEMO_USERS[savedRole]);
         }
-        const savedFavs = localStorage.getItem("aura_favorites");
+        const savedFavs = localStorage.getItem("brooksfield_favorites");
         if (savedFavs) {
           setFavorites(JSON.parse(savedFavs));
         }
@@ -56,7 +56,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const demoUser = DEMO_USERS[newRole] || DEMO_USERS.guest;
     setUser(demoUser);
     try {
-      localStorage.setItem("aura_user_role", newRole);
+      localStorage.setItem("brooksfield_user_role", newRole);
     } catch {}
   };
 
@@ -68,7 +68,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       email,
     });
     try {
-      localStorage.setItem("aura_user_role", selectedRole);
+      localStorage.setItem("brooksfield_user_role", selectedRole);
     } catch {}
     setIsAuthModalOpen(false);
   };
@@ -86,7 +86,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
     setUser(newUser);
     try {
-      localStorage.setItem("aura_user_role", selectedRole);
+      localStorage.setItem("brooksfield_user_role", selectedRole);
     } catch {}
     setIsAuthModalOpen(false);
   };
@@ -94,7 +94,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = () => {
     setUser(null);
     try {
-      localStorage.removeItem("aura_user_role");
+      localStorage.removeItem("brooksfield_user_role");
     } catch {}
   };
 
@@ -110,7 +110,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         ? prev.filter((id) => id !== propertyId)
         : [...prev, propertyId];
       try {
-        localStorage.setItem("aura_favorites", JSON.stringify(next));
+        localStorage.setItem("brooksfield_favorites", JSON.stringify(next));
       } catch {}
       return next;
     });

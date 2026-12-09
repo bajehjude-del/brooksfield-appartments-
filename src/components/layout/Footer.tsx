@@ -28,7 +28,7 @@ export function Footer() {
                 </svg>
               </div>
               <span className="text-xl font-bold tracking-tight">
-                aura<span className="font-medium">stays</span>
+                brooksfield<span className="font-medium"> apartments</span>
               </span>
             </Link>
             <p className="text-sm text-[#717171] max-w-sm leading-relaxed mb-6">
@@ -83,43 +83,30 @@ export function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 py-12 border-b border-[#DDDDDD] text-xs">
           {[
             {
-              title: "Explore stays",
+              title: "Explore",
               links: [
-                ["Cliffside villas", "/explore?category=villas"],
-                ["Architectural lofts", "/explore?category=apartments"],
-                ["Alpine chalets", "/explore?category=holiday_homes"],
-                ["Beachfront homes", "/explore?category=beachfront"],
-                ["Heritage stays", "/explore?category=unique_stays"],
-              ],
-            },
-            {
-              title: "Destinations",
-              links: [
-                ["Kyoto, Japan", "/explore?location=Kyoto"],
-                ["Amalfi Coast, Italy", "/explore?location=Amalfi"],
-                ["Paris, France", "/explore?location=Paris"],
-                ["Aspen, Colorado", "/explore?location=Aspen"],
-                ["Cape Town, South Africa", "/explore?location=Cape+Town"],
-              ],
-            },
-            {
-              title: "Hosting",
-              links: [
-                ["Host dashboard", "/host"],
-                ["Add a residence", "/host?action=new"],
-                ["Guest dashboard", "/dashboard"],
-                ["Admin console", "/admin"],
-                ["Explore all stays", "/explore"],
+                ["All properties", "/explore"],
+                ["Villas", "/explore?category=villas"],
+                ["Apartments", "/explore?category=apartments"],
+                ["Beachfront", "/explore?category=beachfront"],
               ],
             },
             {
               title: "Company",
               links: [
-                ["About Aura", "/"],
-                ["Verified stays", "/explore"],
-                ["Guest support", "/dashboard"],
-                ["Privacy", "/"],
-                ["Terms", "/"],
+                ["About Us", "/about"],
+                ["Markets", "/markets"],
+                ["Videos", "/videos"],
+                ["Contact", "/contact"],
+                ["Admin", "/admin"],
+              ],
+            },
+            {
+              title: "Support",
+              links: [
+                ["WhatsApp contact", "/contact"],
+                ["Payment options", "/#payment-methods"],
+                ["Property enquiries", "/explore"],
               ],
             },
           ].map((group) => (
@@ -141,10 +128,12 @@ export function Footer() {
         </div>
 
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-[#717171] gap-4">
-          <p>© {new Date().getFullYear()} Aura Stays. All rights reserved.</p>
-          <div className="flex items-center gap-6">
+          <p>© {new Date().getFullYear()} Brooksfield Apartments. All rights reserved.</p>
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
             <span>Security</span>
-            <span>Sitemap</span>
+            <Link href="/markets" className="hover:text-[#FF385C] transition-colors">
+              Markets
+            </Link>
             <span>Secure payments</span>
           </div>
         </div>
