@@ -18,12 +18,12 @@ interface DatabaseState {
 
 // In Next.js server environment, store on global to preserve state across hot-reloads and API calls
 const globalForDb = globalThis as unknown as {
-  _auraDb?: DatabaseState;
+  _brooksfieldDb?: DatabaseState;
 };
 
 function getStore(): DatabaseState {
-  if (!globalForDb._auraDb) {
-    globalForDb._auraDb = {
+  if (!globalForDb._brooksfieldDb) {
+    globalForDb._brooksfieldDb = {
       properties: JSON.parse(JSON.stringify(INITIAL_PROPERTIES)),
       bookings: JSON.parse(JSON.stringify(INITIAL_BOOKINGS)),
       reviews: JSON.parse(JSON.stringify(INITIAL_REVIEWS)),
@@ -33,7 +33,7 @@ function getStore(): DatabaseState {
       },
     };
   }
-  return globalForDb._auraDb;
+  return globalForDb._brooksfieldDb;
 }
 
 export const db = {
@@ -215,6 +215,19 @@ export const db = {
 
     store.bookings.unshift(newBooking);
     return { booking: newBooking };
+  },
+
+  async getBookingById(id: string): Promise<Booking | null> {
+    const store = getStore();
+    return store.bookings.find((b) => b.id === id || b.bookingReference === id) || null;
+  },
+
+  async updateBookingPayment(id: string, updates: Partial<Booking>): Promise<Booking | null> {
+    const store = getStore();
+    const index = store.bookings.findIndex((b) => b.id === id || b.bookingReference === id);
+    if (index === -1) return null;
+    store.bookings[index] = { ...store.bookings[index], ...updates };
+    return store.bookings[index];
   },
 
   async updateBookingStatus(

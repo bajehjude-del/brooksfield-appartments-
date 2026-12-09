@@ -37,9 +37,9 @@ export function AuthModal() {
     setTimeout(() => {
       setIsLoading(false);
       if (mode === "login") {
-        login(email || "guest@aurastays.com", role);
+        login(email || "guest@brooksfieldapartments.com", role);
       } else if (mode === "signup") {
-        signup(name || "New Explorer", email || "user@aurastays.com", role);
+        signup(name || "New Explorer", email || "user@brooksfieldapartments.com", role);
       } else if (mode === "forgot") {
         setResetSent(true);
       }
@@ -68,8 +68,8 @@ export function AuthModal() {
             A
           </div>
           <h2 className="text-xl font-semibold text-[#222222]">
-            {mode === "login" && "Welcome back to Aura"}
-            {mode === "signup" && "Create your Aura account"}
+            {mode === "login" && "Welcome back to Brooksfield"}
+            {mode === "signup" && "Create your Brooksfield account"}
             {mode === "forgot" && "Reset your password"}
           </h2>
           <p className="text-xs text-[#717171] mt-1">

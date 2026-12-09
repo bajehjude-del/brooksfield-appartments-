@@ -3,88 +3,27 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, Heart, Luggage, User, Building } from "lucide-react";
-import { useAuth } from "@/lib/auth-context";
+import { Home, Building2, TrendingUp, PlayCircle, MessageCircle } from "lucide-react";
+import { useSiteSettings } from "@/lib/site-settings-context";
+import { createWhatsAppChatUrl, DEFAULT_SUPPORT_MESSAGE } from "@/lib/whatsapp";
 
 export function MobileNav() {
   const pathname = usePathname();
-  const { user, openAuthModal } = useAuth();
+  const { settings } = useSiteSettings();
+  const wa = settings?.whatsapp;
+  const waUrl = wa?.enabled ? createWhatsAppChatUrl(wa.number, wa.greeting || DEFAULT_SUPPORT_MESSAGE) : "";
+  const item = (active: boolean) => `flex flex-col items-center gap-1 py-1 px-2 text-[10px] font-medium ${active ? "text-[#FF385C]" : "text-[#717171]"}`;
 
   return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#ebebeb] px-3 py-2 flex items-center justify-around shadow-airbnb-md">
-      <Link
-        href="/explore"
-        className={`flex flex-col items-center gap-1 py-1 px-2 text-[10px] font-medium transition-colors ${
-          pathname === "/" || pathname === "/explore"
-            ? "text-[#FF385C]"
-            : "text-[#717171] hover:text-[#222222]"
-        }`}
-      >
-        <Search className="w-5 h-5" />
-        <span>Explore</span>
-      </Link>
-
-      <Link
-        href="/dashboard?tab=saved"
-        className={`flex flex-col items-center gap-1 py-1 px-2 text-[10px] font-medium transition-colors ${
-          pathname.includes("tab=saved")
-            ? "text-[#FF385C]"
-            : "text-[#717171] hover:text-[#222222]"
-        }`}
-      >
-        <Heart className="w-5 h-5" />
-        <span>Wishlists</span>
-      </Link>
-
-      <Link
-        href="/dashboard?tab=trips"
-        className={`flex flex-col items-center gap-1 py-1 px-2 text-[10px] font-medium transition-colors ${
-          pathname.includes("/dashboard") && !pathname.includes("tab=saved")
-            ? "text-[#FF385C]"
-            : "text-[#717171] hover:text-[#222222]"
-        }`}
-      >
-        <Luggage className="w-5 h-5" />
-        <span>Trips</span>
-      </Link>
-
-      <Link
-        href="/host"
-        className={`flex flex-col items-center gap-1 py-1 px-2 text-[10px] font-medium transition-colors ${
-          pathname.includes("/host")
-            ? "text-[#FF385C]"
-            : "text-[#717171] hover:text-[#222222]"
-        }`}
-      >
-        <Building className="w-5 h-5" />
-        <span>Hosting</span>
-      </Link>
-
-      {user ? (
-        <Link
-          href="/dashboard?tab=profile"
-          className={`flex flex-col items-center gap-1 py-1 px-2 text-[10px] font-medium transition-colors ${
-            pathname.includes("tab=profile")
-              ? "text-[#FF385C]"
-              : "text-[#717171] hover:text-[#222222]"
-          }`}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={user.avatar}
-            alt={user.name}
-            className="w-5 h-5 rounded-full object-cover border border-[#ebebeb]"
-          />
-          <span>Profile</span>
-        </Link>
+    <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#ebebeb] px-2 py-2 flex items-center justify-around shadow-airbnb-md">
+      <Link href="/" className={item(pathname === "/")}><Home className="w-5 h-5" /><span>Home</span></Link>
+      <Link href="/explore" className={item(pathname.startsWith("/explore") || pathname.startsWith("/properties"))}><Building2 className="w-5 h-5" /><span>Properties</span></Link>
+      <Link href="/markets" className={item(pathname.startsWith("/markets"))}><TrendingUp className="w-5 h-5" /><span>Markets</span></Link>
+      <Link href="/videos" className={item(pathname.startsWith("/videos"))}><PlayCircle className="w-5 h-5" /><span>Videos</span></Link>
+      {waUrl ? (
+        <a href={waUrl} target="_blank" rel="noopener noreferrer" className={item(false)}><MessageCircle className="w-5 h-5" /><span>WhatsApp</span></a>
       ) : (
-        <button
-          onClick={() => openAuthModal("login")}
-          className="flex flex-col items-center gap-1 py-1 px-2 text-[10px] font-medium text-[#717171] hover:text-[#222222]"
-        >
-          <User className="w-5 h-5" />
-          <span>Log in</span>
-        </button>
+        <Link href="/contact" className={item(pathname.startsWith("/contact"))}><MessageCircle className="w-5 h-5" /><span>Contact</span></Link>
       )}
     </div>
   );

@@ -1,283 +1,114 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { Search, MapPin } from "lucide-react";
+import React from "react";
+import Link from "next/link";
+import { ArrowRight, MapPin, BedDouble, Bath, Square, MessageCircle } from "lucide-react";
+import type { Property } from "@/types";
+import { useSiteSettings } from "@/lib/site-settings-context";
+import { createWhatsAppChatUrl, DEFAULT_SUPPORT_MESSAGE } from "@/lib/whatsapp";
 
-export function Hero() {
-  const router = useRouter();
-
-  // Search state
-  const [location, setLocation] = useState("");
-  const [checkIn, setCheckIn] = useState("");
-  const [checkOut, setCheckOut] = useState("");
-  const [adults, setAdults] = useState(2);
-  const [children, setChildren] = useState(0);
-  const [infants, setInfants] = useState(0);
-
-  // Active section popup: "location" | "dates" | "guests" | null
-  const [activeSection, setActiveSection] = useState<"location" | "dates" | "guests" | null>(null);
-
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  const totalGuests = adults + children;
-
-  const popularLocations = [
-    { city: "Amalfi Coast", country: "Italy", desc: "Sun-drenched cliffside villas" },
-    { city: "Paris", country: "France", desc: "Haussmannian designer penthouses" },
-    { city: "Aspen", country: "United States", desc: "Alpine timber chalets & spas" },
-    { city: "Kyoto", country: "Japan", desc: "Historic Meiji machiya townhouses" },
-    { city: "Cape Town", country: "South Africa", desc: "Oceanfront cantilever estates" },
-    { city: "Santorini", country: "Greece", desc: "Whitewashed caldera cave villas" },
-    { city: "Lake Como", country: "Italy", desc: "Neoclassical lakeside palazzos" },
-    { city: "Tulum", country: "Mexico", desc: "Biophilic beachfront jungle villas" },
-  ];
-
-  // Outside click handler to close active drawer
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setActiveSection(null);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const params = new URLSearchParams();
-    if (location.trim()) params.set("location", location.trim());
-    if (checkIn) params.set("checkIn", checkIn);
-    if (checkOut) params.set("checkOut", checkOut);
-    if (totalGuests > 0) params.set("guests", totalGuests.toString());
-
-    router.push(`/explore?${params.toString()}`);
-  };
+export function Hero({ featured }: { featured?: Property | null }) {
+  const { settings } = useSiteSettings();
+  const wa = settings?.whatsapp;
+  const waUrl = wa?.enabled ? createWhatsAppChatUrl(wa.number, wa.greeting || DEFAULT_SUPPORT_MESSAGE) : "";
+  const heroImage = featured?.images?.[0] || "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1800&q=80";
 
   return (
-    <div className="pt-24 pb-8 md:pt-28 md:pb-12 bg-white border-b border-[#ebebeb]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* AIRBNB SIGNATURE ROUNDED SEARCH BAR */}
-        <div className="max-w-4xl mx-auto" ref={containerRef}>
-          <div className="relative">
-            <form
-              onSubmit={handleSearch}
-              className={`bg-white rounded-full border transition-all duration-300 flex flex-col md:flex-row items-center divide-y md:divide-y-0 md:divide-x divide-[#ebebeb] ${
-                activeSection !== null
-                  ? "shadow-airbnb-lg border-[#dddddd] bg-[#f7f7f7]"
-                  : "shadow-airbnb hover:shadow-airbnb-md border-[#dddddd]"
-              }`}
-            >
-              {/* 1. WHERE: DESTINATION */}
-              <div
-                onClick={() => setActiveSection("location")}
-                className={`flex-1 w-full px-7 py-3.5 rounded-full cursor-pointer transition-colors ${
-                  activeSection === "location" ? "bg-white shadow-md ring-1 ring-[#dddddd]" : "hover:bg-[#f7f7f7]"
-                }`}
-              >
-                <div className="flex flex-col">
-                  <span className="text-[11px] font-bold text-[#222222] tracking-wider">Where</span>
-                  <input
-                    type="text"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    placeholder="Search destinations"
-                    className="text-xs font-normal text-[#222222] placeholder:text-[#717171] bg-transparent focus:outline-none truncate w-full cursor-pointer"
-                  />
-                </div>
+    <section className="relative min-h-[88vh] flex items-end overflow-hidden bg-[#1a1a1a]">
+      {/* Background */}
+      <div className="absolute inset-0">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={heroImage} alt={featured?.title || "Luxury property"} className="w-full h-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/45 to-black/20" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10" />
+      </div>
+
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-32 pb-16 lg:pb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
+          {/* Left copy */}
+          <div className="lg:col-span-7">
+            <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.25em] text-white/80 mb-5">
+              <span className="w-8 h-px bg-[#FF385C]" />
+              Premium Properties & Markets
+            </p>
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-white leading-[1.05] tracking-tight max-w-3xl">
+              Find a place
+              <span className="block text-white/90">you&apos;ll love to call home.</span>
+            </h1>
+            <p className="mt-6 text-base sm:text-lg text-white/80 max-w-xl leading-relaxed">
+              Discover curated residences and stay informed with our financial markets desk. Explore freely and contact us directly on WhatsApp for personalised assistance.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link href="/explore" className="inline-flex items-center gap-2 rounded-full bg-[#FF385C] hover:bg-[#E00B41] text-white px-7 py-3.5 text-sm font-semibold transition-colors shadow-lg">
+                Explore Properties
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              {waUrl ? (
+                <a href={waUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/30 text-white px-7 py-3.5 text-sm font-semibold transition-colors">
+                  <MessageCircle className="w-4 h-4" />
+                  Chat on WhatsApp
+                </a>
+              ) : (
+                <Link href="/contact" className="inline-flex items-center gap-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/30 text-white px-7 py-3.5 text-sm font-semibold transition-colors">
+                  Contact Us
+                </Link>
+              )}
+            </div>
+
+            <div className="mt-10 flex items-center gap-8 text-white/80">
+              <div>
+                <p className="text-2xl font-semibold text-white">Curated</p>
+                <p className="text-[11px] uppercase tracking-wider mt-0.5">Property collection</p>
               </div>
-
-              {/* 2. CHECK-IN */}
-              <div
-                onClick={() => setActiveSection("dates")}
-                className={`flex-1 w-full px-7 py-3.5 rounded-full cursor-pointer transition-colors ${
-                  activeSection === "dates" ? "bg-white shadow-md ring-1 ring-[#dddddd]" : "hover:bg-[#f7f7f7]"
-                }`}
-              >
-                <div className="flex flex-col">
-                  <span className="text-[11px] font-bold text-[#222222] tracking-wider">Check in</span>
-                  <input
-                    type="date"
-                    value={checkIn}
-                    onChange={(e) => setCheckIn(e.target.value)}
-                    className="text-xs font-normal text-[#717171] bg-transparent focus:outline-none cursor-pointer"
-                  />
-                </div>
+              <div className="w-px h-10 bg-white/20" />
+              <div>
+                <p className="text-2xl font-semibold text-white">Direct</p>
+                <p className="text-[11px] uppercase tracking-wider mt-0.5">WhatsApp support</p>
               </div>
-
-              {/* 3. CHECK-OUT */}
-              <div
-                onClick={() => setActiveSection("dates")}
-                className={`flex-1 w-full px-7 py-3.5 rounded-full cursor-pointer transition-colors ${
-                  activeSection === "dates" ? "bg-white shadow-md ring-1 ring-[#dddddd]" : "hover:bg-[#f7f7f7]"
-                }`}
-              >
-                <div className="flex flex-col">
-                  <span className="text-[11px] font-bold text-[#222222] tracking-wider">Check out</span>
-                  <input
-                    type="date"
-                    value={checkOut}
-                    min={checkIn}
-                    onChange={(e) => setCheckOut(e.target.value)}
-                    className="text-xs font-normal text-[#717171] bg-transparent focus:outline-none cursor-pointer"
-                  />
-                </div>
+              <div className="w-px h-10 bg-white/20 hidden sm:block" />
+              <div className="hidden sm:block">
+                <p className="text-2xl font-semibold text-white">Global</p>
+                <p className="text-[11px] uppercase tracking-wider mt-0.5">Market insights</p>
               </div>
-
-              {/* 4. WHO: GUESTS */}
-              <div
-                onClick={() => setActiveSection("guests")}
-                className={`flex-1 w-full pl-7 pr-3 py-2 rounded-full cursor-pointer transition-colors flex items-center justify-between ${
-                  activeSection === "guests" ? "bg-white shadow-md ring-1 ring-[#dddddd]" : "hover:bg-[#f7f7f7]"
-                }`}
-              >
-                <div className="flex flex-col truncate pr-2">
-                  <span className="text-[11px] font-bold text-[#222222] tracking-wider">Who</span>
-                  <span className="text-xs font-normal text-[#717171] truncate">
-                    {totalGuests > 0
-                      ? `${totalGuests} guest${totalGuests > 1 ? "s" : ""}${infants > 0 ? `, ${infants} infant` : ""}`
-                      : "Add guests"}
-                  </span>
-                </div>
-
-                {/* AIRBNB CORAL SEARCH BUTTON */}
-                <button
-                  type="submit"
-                  className="bg-[#FF385C] hover:bg-[#E00B41] text-white p-3.5 rounded-full shadow-sm hover:shadow-md transition-all duration-200 shrink-0 flex items-center gap-2 group hover:scale-105 active:scale-95"
-                  aria-label="Search stays"
-                >
-                  <Search className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                  <span className="text-xs font-semibold pr-1.5 md:hidden">Search</span>
-                </button>
-              </div>
-            </form>
-
-            {/* LOCATION POPUP DRAWER */}
-            {activeSection === "location" && (
-              <div className="absolute top-full left-0 mt-3 w-full md:w-96 bg-white rounded-3xl shadow-airbnb-lg border border-[#ebebeb] p-5 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-                <div className="text-xs font-bold text-[#222222] uppercase tracking-wider mb-3">
-                  Search by destination
-                </div>
-                <div className="space-y-1 max-h-80 overflow-y-auto no-scrollbar">
-                  {popularLocations.map((item) => (
-                    <button
-                      key={item.city}
-                      type="button"
-                      onClick={() => {
-                        setLocation(`${item.city}, ${item.country}`);
-                        setActiveSection("dates");
-                      }}
-                      className="w-full text-left px-3.5 py-2.5 rounded-2xl hover:bg-[#f7f7f7] flex items-center justify-between transition-colors group"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-xl bg-[#f7f7f7] group-hover:bg-white border border-[#ebebeb] flex items-center justify-center text-[#717171] group-hover:text-[#FF385C] transition-colors">
-                          <MapPin className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <p className="text-xs font-semibold text-[#222222]">{item.city}, {item.country}</p>
-                          <p className="text-[11px] text-[#717171]">{item.desc}</p>
-                        </div>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* GUESTS STEPPER POPUP DRAWER */}
-            {activeSection === "guests" && (
-              <div className="absolute top-full right-0 mt-3 w-full md:w-80 bg-white rounded-3xl shadow-airbnb-lg border border-[#ebebeb] p-5 z-50 animate-in fade-in slide-in-from-top-2 duration-150 space-y-4">
-                {/* Adults */}
-                <div className="flex items-center justify-between pb-3 border-b border-[#f0f0f0]">
-                  <div>
-                    <p className="text-xs font-bold text-[#222222]">Adults</p>
-                    <p className="text-[11px] text-[#717171]">Ages 13 or above</p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setAdults(Math.max(1, adults - 1))}
-                      disabled={adults <= 1}
-                      className="w-8 h-8 rounded-full border border-[#dddddd] flex items-center justify-center text-xs font-semibold text-[#717171] hover:border-[#222222] disabled:opacity-30 disabled:hover:border-[#dddddd] transition-colors"
-                    >
-                      -
-                    </button>
-                    <span className="text-xs font-semibold w-4 text-center text-[#222222]">{adults}</span>
-                    <button
-                      type="button"
-                      onClick={() => setAdults(adults + 1)}
-                      className="w-8 h-8 rounded-full border border-[#dddddd] flex items-center justify-center text-xs font-semibold text-[#717171] hover:border-[#222222] transition-colors"
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-
-                {/* Children */}
-                <div className="flex items-center justify-between pb-3 border-b border-[#f0f0f0]">
-                  <div>
-                    <p className="text-xs font-bold text-[#222222]">Children</p>
-                    <p className="text-[11px] text-[#717171]">Ages 2–12</p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setChildren(Math.max(0, children - 1))}
-                      disabled={children <= 0}
-                      className="w-8 h-8 rounded-full border border-[#dddddd] flex items-center justify-center text-xs font-semibold text-[#717171] hover:border-[#222222] disabled:opacity-30 disabled:hover:border-[#dddddd] transition-colors"
-                    >
-                      -
-                    </button>
-                    <span className="text-xs font-semibold w-4 text-center text-[#222222]">{children}</span>
-                    <button
-                      type="button"
-                      onClick={() => setChildren(children + 1)}
-                      className="w-8 h-8 rounded-full border border-[#dddddd] flex items-center justify-center text-xs font-semibold text-[#717171] hover:border-[#222222] transition-colors"
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-
-                {/* Infants */}
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-bold text-[#222222]">Infants</p>
-                    <p className="text-[11px] text-[#717171]">Under 2</p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setInfants(Math.max(0, infants - 1))}
-                      disabled={infants <= 0}
-                      className="w-8 h-8 rounded-full border border-[#dddddd] flex items-center justify-center text-xs font-semibold text-[#717171] hover:border-[#222222] disabled:opacity-30 disabled:hover:border-[#dddddd] transition-colors"
-                    >
-                      -
-                    </button>
-                    <span className="text-xs font-semibold w-4 text-center text-[#222222]">{infants}</span>
-                    <button
-                      type="button"
-                      onClick={() => setInfants(infants + 1)}
-                      className="w-8 h-8 rounded-full border border-[#dddddd] flex items-center justify-center text-xs font-semibold text-[#717171] hover:border-[#222222] transition-colors"
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveSection(null)}
-                  className="w-full mt-2 py-2 text-center text-xs font-semibold text-[#222222] underline hover:text-[#FF385C]"
-                >
-                  Done
-                </button>
-              </div>
-            )}
+            </div>
           </div>
+
+          {/* Floating property card */}
+          {featured && (
+            <div className="lg:col-span-5">
+              <div className="bg-white rounded-3xl shadow-2xl p-6 sm:p-7 max-w-md ml-auto border border-white/20">
+                <div className="flex items-center justify-between gap-3 mb-4">
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#FFF1F3] text-[#FF385C] text-[10px] font-semibold uppercase tracking-wider">Featured Property</span>
+                  <span className="text-[11px] text-[#717171]">{featured.propertyType}</span>
+                </div>
+                <h2 className="text-xl font-semibold text-[#222222] leading-snug">{featured.title}</h2>
+                <p className="mt-2 flex items-center gap-1.5 text-xs text-[#717171]">
+                  <MapPin className="w-3.5 h-3.5 text-[#FF385C]" />
+                  {featured.location.city}, {featured.location.country}
+                </p>
+                <p className="mt-4 text-sm text-[#717171] leading-relaxed line-clamp-3">{featured.description}</p>
+
+                <div className="mt-5 flex items-center gap-5 text-xs text-[#717171]">
+                  <span className="flex items-center gap-1.5"><BedDouble className="w-4 h-4 text-[#222222]" />{featured.specs.bedrooms} Beds</span>
+                  <span className="flex items-center gap-1.5"><Bath className="w-4 h-4 text-[#222222]" />{featured.specs.bathrooms} Baths</span>
+                  <span className="flex items-center gap-1.5"><Square className="w-4 h-4 text-[#222222]" />{featured.specs.maxGuests} Guests</span>
+                </div>
+
+                <div className="mt-6 pt-5 border-t border-[#EBEBEB] flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-[10px] uppercase tracking-wider text-[#717171]">Starting from</p>
+                    <p className="text-2xl font-semibold text-[#222222]">${featured.pricePerNight.toLocaleString()} <span className="text-sm font-normal text-[#717171]">/ night</span></p>
+                  </div>
+                  <Link href={`/properties/${featured.id}`} className="inline-flex items-center gap-2 rounded-xl bg-[#222222] hover:bg-black text-white px-5 py-3 text-xs font-semibold transition-colors">
+                    View Property
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
-    </div>
+    </section>
   );
 }

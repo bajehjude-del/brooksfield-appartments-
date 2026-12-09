@@ -4,7 +4,8 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Property } from "@/types";
 import { useAuth } from "@/lib/auth-context";
-import { Star, Heart, ChevronLeft, ChevronRight } from "lucide-react";
+import { useSiteSettings } from "@/lib/site-settings-context";
+import { Star, Heart, ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
 import { createWhatsAppChatUrl, createPropertyInquiryMessage } from "@/lib/whatsapp";
 
 interface PropertyCardProps {
@@ -14,6 +15,7 @@ interface PropertyCardProps {
 
 export function PropertyCard({ property }: PropertyCardProps) {
   const { isFavorited, toggleFavorite } = useAuth();
+  const { settings } = useSiteSettings();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const favorited = isFavorited(property.id);
@@ -40,10 +42,18 @@ export function PropertyCard({ property }: PropertyCardProps) {
     toggleFavorite(property.id);
   };
 
-  const hostPhone = property.hostWhatsApp || property.host?.whatsapp || property.host?.phone;
+  const hostPhone = property.hostWhatsApp || property.host?.whatsapp || property.host?.phone || settings?.whatsapp?.number;
+  const propertyUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/properties/${property.id}`
+      : `/properties/${property.id}`;
   const whatsappUrl = createWhatsAppChatUrl(
     hostPhone,
-    createPropertyInquiryMessage(property.title, `${property.location.city}, ${property.location.country}`)
+    createPropertyInquiryMessage({
+      title: property.title,
+      location: `${property.location.city}, ${property.location.country}`,
+      url: propertyUrl,
+    })
   );
 
   return (
@@ -156,13 +166,14 @@ export function PropertyCard({ property }: PropertyCardProps) {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              title="Chat with host on WhatsApp"
-              className="text-[11px] font-medium text-[#25D366] hover:text-[#1EBE5D] flex items-center gap-1 hover:underline"
+              title="Enquire on WhatsApp"
+              className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#25D366] hover:text-[#1EBE5D]"
             >
+              <MessageCircle className="w-3.5 h-3.5" />
               WhatsApp
             </a>
           ) : (
-            <span className="text-[11px] text-[#B0B0B0]">Contact host</span>
+            <span className="text-[11px] text-[#B0B0B0]">Enquire</span>
           )}
         </div>
       </div>
